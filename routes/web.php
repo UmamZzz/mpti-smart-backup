@@ -5,6 +5,9 @@ use App\Http\Controllers\ProdukController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CustomerController;
+use Illuminate\Support\Facades\Auth;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -16,8 +19,14 @@ Route::get('/', function () {
 });
 
 // Dashboard Utama
+
 Route::get('/dashboard', function () {
-    $role = auth()->user()->role;
+
+    if (!Auth::check()) {
+        return redirect()->route('login');
+    }
+
+    $role = Auth::user()->role;
 
     if ($role === 'admin') {
         return redirect()->route('admin.dashboard');
@@ -27,8 +36,16 @@ Route::get('/dashboard', function () {
         return redirect()->route('seller.dashboard');
     }
 
-    return redirect()->route('customer.dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+    if ($role === 'customer') {
+        return redirect()->route('customer.dashboard');
+    }
+
+    abort(403);
+
+})->middleware([
+    'auth',
+    'verified'
+])->name('dashboard');
 
 // Area Admin
 Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -62,6 +79,8 @@ Route::middleware(['auth', 'verified', 'role:seller'])
     // BARU
     Route::get('/pesanan', [DashboardController::class, 'pesanan'])
         ->name('pesanan');
+
+    Route::post('/pesanan/{id}/status',[DashboardController::class, 'updateStatus'] )->name('pesanan.updateStatus');
 
     Route::get('/ulasan', [DashboardController::class, 'ulasan'])
         ->name('ulasan');
@@ -100,12 +119,60 @@ Route::post(
 });
 
 // Area Customer
-Route::middleware(['auth', 'verified', 'role:customer'])->prefix('customer')->name('customer.')->group(function () {
+Route::middleware([
+    'auth',
+    'verified',
+    'role:customer'
+])
+->prefix('customer')
+->name('customer.')
+->group(function () {
 
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get(
+        '/dashboard',
+        [DashboardController::class, 'index']
+    )->name('dashboard');
 
-    Route::get('/produk', [ProdukController::class, 'customerIndex'])->name('produk.index');
+    Route::get(
+        '/produk',
+        [ProdukController::class, 'customerIndex']
+    )->name('produk.index');
+
+    Route::get(
+        '/keranjang',
+        [CustomerController::class, 'keranjang']
+    )->name('keranjang');
+
+    Route::get(
+        '/checkout',
+        [CustomerController::class, 'checkout']
+    )->name('checkout');
+
+    Route::get(
+        '/pesanan',
+        [CustomerController::class, 'pesanan']
+    )->name('pesanan');
+
+    Route::get(
+        '/riwayat-pembelian',
+        [CustomerController::class, 'riwayatPembelian']
+    )->name('riwayat');
+
+    Route::get(
+        '/ulasan',
+        [CustomerController::class, 'ulasanCustomer']
+    )->name('ulasan');
+
+    Route::get(
+        '/profil',
+        [CustomerController::class, 'profilCustomer']
+    )->name('profil');
+
+    Route::get(
+        '/pengaturan',
+        [CustomerController::class, 'pengaturanCustomer']
+    )->name('pengaturan');
+
 });
-
 require __DIR__.'/auth.php';
 

@@ -117,4 +117,17 @@ class ProdukController extends Controller
         $produk = Produk::all();
         return view('customer.produk.customer', compact('produk'));
     }
+    public function keranjang()
+{
+    return view(
+        'customer.keranjang.index'
+    );
+}
+public function checkout()
+{
+    return view(
+        'customer.checkout.index'
+    );
+}
+
 }

@@ -9,6 +9,7 @@ use App\Models\Order;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\Request;
+use App\Models\Review;
 
 class DashboardController extends Controller
 {
@@ -76,16 +77,42 @@ class DashboardController extends Controller
     | Riwayat Penjualan
     |--------------------------------------------------------------------------
     */
-    public function penjualan()
-    {
-        $user = Auth::user();
+   public function penjualan(Request $request)
+{
+    $user = Auth::user();
 
-        $penjualan = Order::where('seller_id', $user->id)
-            ->latest()
-            ->get();
+    $dari = $request->dari;
+    $sampai = $request->sampai;
 
-        return view('seller.penjualan.index', compact('penjualan'));
+    $query = Order::where(
+        'seller_id',
+        $user->id
+    );
+
+    if ($dari && $sampai) {
+
+        $query->whereBetween(
+            'created_at',
+            [
+                $dari . ' 00:00:00',
+                $sampai . ' 23:59:59'
+            ]
+        );
     }
+
+    $penjualan = $query
+        ->latest()
+        ->get();
+
+    return view(
+        'seller.penjualan.index',
+        compact(
+            'penjualan',
+            'dari',
+            'sampai'
+        )
+    );
+}
 
     /*
     |--------------------------------------------------------------------------
@@ -152,31 +179,50 @@ class DashboardController extends Controller
     | Pesanan Masuk
     |--------------------------------------------------------------------------
     */
-    public function pesanan()
-    {
-        $user = Auth::user();
+ public function pesanan(Request $request)
+{
+    $user = Auth::user();
 
-        $pesanan = Order::where('seller_id', $user->id)
-            ->whereIn('status', [
-                'menunggu',
-                'diproses',
-                'dikirim'
-            ])
-            ->latest()
-            ->get();
+    $status = $request->status;
 
-        return view('seller.pesanan.index', compact('pesanan'));
+    $query = Order::where('seller_id', $user->id);
+
+    if ($status) {
+        $query->where('status', $status);
     }
 
+    $pesanan = $query->latest()->get();
+
+    return view(
+        'seller.pesanan.index',
+        compact('pesanan', 'status')
+    );
+}
     /*
     |--------------------------------------------------------------------------
     | Ulasan Toko
     |--------------------------------------------------------------------------
     */
     public function ulasan()
-    {
-        return view('seller.ulasan.index');
-    }
+{
+    $user = Auth::user();
+
+    $ulasan = Review::where(
+        'seller_id',
+        $user->id
+    )
+    ->with([
+        'user',
+        'produk'
+    ])
+    ->latest()
+    ->get();
+
+    return view(
+        'seller.ulasan.index',
+        compact('ulasan')
+    );
+}
 
     /*
     |--------------------------------------------------------------------------

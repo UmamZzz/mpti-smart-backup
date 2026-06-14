@@ -24,9 +24,17 @@ class Produk extends Model
         return $this->belongsTo(Kategori::class);
     }
     
+    public function orderItems()
+{
+    return $this->hasMany(
+        OrderItem::class
+    );
+}
     // Opsional: Untuk relasi ke User (Seller)
     public function user()
     {
         return $this->belongsTo(User::class);
+        
     }
+    
 }

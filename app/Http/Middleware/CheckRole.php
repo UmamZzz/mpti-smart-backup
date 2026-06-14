@@ -8,20 +8,26 @@ use Symfony\Component\HttpFoundation\Response;
 
 class CheckRole
 {
-    /**
-     * Handle an incoming request.
-     */
-    public function handle(Request $request, Closure $next, ...$roles): Response
-    {
-        // Cek apakah user sudah login
+    public function handle(
+        Request $request,
+        Closure $next,
+        ...$roles
+    ): Response {
+
+        // Belum login
         if (!$request->user()) {
-            return redirect('login');
+            return redirect()->route('login');
         }
 
-        // Cek apakah role user ada di dalam daftar role yang diizinkan
+        // Role tidak sesuai
         if (!in_array($request->user()->role, $roles)) {
-            // Jika tidak punya akses, tendang kembali ke dashboard atau beri pesan error
-            return redirect('/dashboard')->with('error', 'Anda tidak memiliki akses ke halaman ini.');
+
+            return redirect()
+                ->route('dashboard')
+                ->with(
+                    'error',
+                    'Anda tidak memiliki akses ke halaman ini.'
+                );
         }
 
         return $next($request);

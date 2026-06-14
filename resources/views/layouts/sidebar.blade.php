@@ -62,12 +62,12 @@
     </li>
 
     <!-- Pesanan Masuk -->
-    <li class="nav-item">
-        <a class="nav-link" href="{{ route('seller.pesanan') }}">
-            <i class="fas fa-fw fa-shopping-cart"></i>
-            <span>Pesanan Masuk</span>
-        </a>
-    </li>
+<li class="nav-item">
+    <a class="nav-link" href="{{ route('seller.pesanan') }}">
+        <i class="fas fa-fw fa-shopping-cart"></i>
+        <span>Pesanan Masuk</span>
+    </a>
+</li>
 
     <!-- Riwayat Penjualan -->
     <li class="nav-item">
@@ -117,23 +117,155 @@
     </li>
 
 @endif
-        @if(auth()->user()->role === 'customer')
-            <li class="nav-item">
-                <a class="nav-link" href="{{ route('customer.produk.index') }}">
-                    <i class="fas fa-fw fa-th-large"></i>
-                    <span>Katalog Produk</span>
-                </a>
-            </li>
-        @endif
-    @else
+
+@auth
+
+    @if(auth()->user()->role === 'admin')
+
+        {{-- MENU ADMIN --}}
+
         <li class="nav-item">
-            <a class="nav-link" href="{{ route('login') }}">
-                <i class="fas fa-fw fa-sign-in-alt"></i>
-                <span>Login Aplikasi</span>
+            <a class="nav-link" href="{{ route('admin.produk.index') }}">
+                <i class="fas fa-fw fa-box-open"></i>
+                <span>Kelola Semua Produk</span>
             </a>
         </li>
-    @endauth
 
-    <hr class="sidebar-divider d-none d-md-block">
+    @elseif(auth()->user()->role === 'seller')
+
+        {{-- MENU SELLER --}}
+
+        <li class="nav-item">
+            <a class="nav-link" href="{{ route('seller.produk.index') }}">
+                <i class="fas fa-fw fa-store"></i>
+                <span>Produk Saya</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link" href="{{ route('seller.pesanan') }}">
+                <i class="fas fa-fw fa-shopping-cart"></i>
+                <span>Pesanan Masuk</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link" href="{{ route('seller.penjualan') }}">
+                <i class="fas fa-fw fa-shopping-bag"></i>
+                <span>Riwayat Penjualan</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link" href="{{ route('seller.pendapatan') }}">
+                <i class="fas fa-fw fa-wallet"></i>
+                <span>Pendapatan</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link" href="{{ route('seller.ulasan') }}">
+                <i class="fas fa-fw fa-star"></i>
+                <span>Ulasan</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link" href="{{ route('seller.profil') }}">
+                <i class="fas fa-fw fa-store-alt"></i>
+                <span>Profil Toko</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link" href="{{ route('seller.pengaturan') }}">
+                <i class="fas fa-fw fa-cog"></i>
+                <span>Pengaturan</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link" href="{{ route('seller.laporan') }}">
+                <i class="fas fa-fw fa-chart-bar"></i>
+                <span>Laporan Penjualan</span>
+            </a>
+        </li>
+
+   @endif
+
+@if(auth()->user()->role === 'customer')
+
+   <li class="nav-item">
+    <a class="nav-link" href="{{ route('customer.produk.index') }}">
+        <i class="fas fa-store"></i>
+        <span>Katalog Produk</span>
+    </a>
+</li>
+
+<li class="nav-item">
+    <a class="nav-link" href="{{ route('customer.keranjang') }}">
+        <i class="fas fa-shopping-cart"></i>
+        <span>Keranjang</span>
+    </a>
+</li>
+
+<li class="nav-item">
+    <a class="nav-link" href="{{ route('customer.checkout') }}">
+        <i class="fas fa-credit-card"></i>
+        <span>Checkout</span>
+    </a>
+</li>
+
+<li class="nav-item">
+    <a class="nav-link" href="{{ route('customer.pesanan') }}">
+        <i class="fas fa-box"></i>
+        <span>Pesanan Saya</span>
+    </a>
+</li>
+
+<li class="nav-item">
+    <a class="nav-link" href="{{ route('customer.riwayat') }}">
+        <i class="fas fa-history"></i>
+        <span>Riwayat Pembelian</span>
+    </a>
+</li>
+
+<li class="nav-item">
+    <a class="nav-link" href="{{ route('customer.ulasan') }}">
+        <i class="fas fa-star"></i>
+        <span>Ulasan Saya</span>
+    </a>
+</li>
+
+<li class="nav-item">
+    <a class="nav-link" href="{{ route('customer.profil') }}">
+        <i class="fas fa-user"></i>
+        <span>Profil Saya</span>
+    </a>
+</li>
+
+<li class="nav-item">
+    <a class="nav-link" href="{{ route('customer.pengaturan') }}">
+        <i class="fas fa-cog"></i>
+        <span>Pengaturan</span>
+    </a>
+</li>
+
+@endif
+
+    @endif
+
+@else
+
+    <li class="nav-item">
+        <a class="nav-link" href="{{ route('login') }}">
+            <i class="fas fa-fw fa-sign-in-alt"></i>
+            <span>Login</span>
+        </a>
+    </li>
+
+@endauth
+
+<hr class="sidebar-divider d-none d-md-block">
 
 </ul>
