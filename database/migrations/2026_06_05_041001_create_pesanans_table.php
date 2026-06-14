@@ -20,7 +20,7 @@ Schema::create('pesanans', function (Blueprint $table) {
 
     $table->string('kode_pesanan')->unique();
 
-    $table->decimal('total_harga', 12, 2);
+    $table->decimal('total_price', 12, 2);
 
     $table->string('alamat_pengiriman');
 

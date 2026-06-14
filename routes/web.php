@@ -173,6 +173,11 @@ Route::middleware([
         [CustomerController::class, 'ulasanCustomer']
     )->name('ulasan');
 
+    Route::post(
+        '/ulasan/simpan',
+        [CustomerController::class, 'simpanUlasan']
+    )->name('ulasan.simpan');
+
     Route::get(
         '/profil',
         [CustomerController::class, 'profilCustomer']

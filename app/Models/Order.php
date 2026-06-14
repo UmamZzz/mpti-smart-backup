@@ -6,7 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Order extends Model
 {
-    protected $guarded = [];
+    // Kita sebutkan langsung kolom apa saja yang boleh diisi
+    protected $fillable = ['user_id', 'total_price', 'status', 'seller_id'];
 
     public function user()
     {
@@ -15,16 +16,11 @@ class Order extends Model
 
     public function seller()
     {
-        return $this->belongsTo(
-            User::class,
-            'seller_id'
-        );
+        return $this->belongsTo(User::class, 'seller_id');
     }
 
     public function items()
     {
-        return $this->hasMany(
-            OrderItem::class
-        );
+        return $this->hasMany(OrderItem::class);
     }
 }
