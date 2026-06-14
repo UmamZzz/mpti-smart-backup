@@ -9,6 +9,12 @@
                 <h6 class="m-0 font-weight-bold text-primary">Katalog Produk</h6>
             </div>
             <div class="card-body">
+                @if(session('success'))
+                    <div class="alert alert-success">
+                        {{ session('success') }}
+                    </div>
+                @endif
+
                 <div class="table-responsive">
                     <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
                         <thead>
@@ -17,7 +23,7 @@
                                 <th>Deskripsi</th>
                                 <th>Harga</th>
                                 <th>Stok</th>
-                            </tr>
+                                <th>Aksi</th> </tr>
                         </thead>
                         <tbody>
                             @foreach($produk as $p)
@@ -26,6 +32,14 @@
                                 <td>{{ $p->deskripsi }}</td>
                                 <td>Rp {{ number_format($p->harga, 0, ',', '.') }}</td>
                                 <td>{{ $p->stok }}</td>
+                                <td>
+                                    <form action="{{ route('customer.keranjang.tambah', $p->id) }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="btn btn-primary btn-sm">
+                                            <i class="fas fa-shopping-cart"></i> + Keranjang
+                                        </button>
+                                    </form>
+                                </td>
                             </tr>
                             @endforeach
                         </tbody>

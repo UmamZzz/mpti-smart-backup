@@ -143,10 +143,20 @@ Route::middleware([
         [CustomerController::class, 'keranjang']
     )->name('keranjang');
 
-    Route::get(
+    Route::post(
+        '/keranjang/tambah/{id}',
+        [CustomerController::class, 'tambahKeranjang']
+    )->name('keranjang.tambah');
+
+    Route::any(
         '/checkout',
         [CustomerController::class, 'checkout']
     )->name('checkout');
+
+    Route::any(
+        '/checkout/proses',
+        [CustomerController::class, 'prosesCheckout']
+    )->name('checkout.proses');
 
     Route::get(
         '/pesanan',

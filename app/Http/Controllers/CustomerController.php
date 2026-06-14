@@ -6,17 +6,70 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Order;
 use App\Models\Review;
+use App\Models\Produk; // Tambahan: Agar controller bisa membaca tabel produk
 
 class CustomerController extends Controller
 {
-    public function keranjang()
+    // 1. FUNGSI BARU: Menghandle tombol Tambah ke Keranjang
+    public function tambahKeranjang(Request $request, $id)
     {
-        return view('customer.keranjang.index');
+        $produk = Produk::findOrFail($id);
+        $cart = session()->get('cart', []);
+
+        // Jika produk sudah ada di keranjang, tambah jumlahnya
+        if(isset($cart[$id])) {
+            $cart[$id]['quantity']++;
+        } else {
+            // Jika belum ada, masukkan data baru (sesuaikan kolom database kelompokmu)
+          $cart[$id] = [
+    "name" => $produk->nama_produk, 
+    "quantity" => 1,
+    "price" => $produk->harga,
+    "image" => null // sementara null dulu jika di tabel belum ada kolom foto produk
+];
+        }
+
+        session()->put('cart', $cart);
+        return redirect()->back()->with('success', 'Produk berhasil ditambahkan ke keranjang!');
     }
 
-    public function checkout()
+    // 2. MODIFIKASI: Menampilkan halaman keranjang dengan data session
+    public function keranjang()
     {
-        return view('customer.checkout.index');
+        $cart = session()->get('cart', []);
+        return view('customer.keranjang.index', compact('cart'));
+    }
+
+   public function checkout(Request $request)
+    {
+        $cart = session()->get('cart', []);
+
+        // JIKA TOMBOL "BUAT PESANAN" DIKLIK (Method POST)
+        if ($request->isMethod('post')) {
+            if (!$cart) {
+                return redirect()->back()->with('error', 'Keranjang belanja kosong!');
+            }
+
+            $total = 0;
+            foreach ($cart as $item) {
+                $total += $item['price'] * $item['quantity'];
+            }
+
+            // Simpan ke database
+            Order::create([
+                'user_id' => Auth::id(),
+                'total_harga' => $total,
+                'status' => 'pending',
+            ]);
+
+            // Kosongkan keranjang
+            session()->forget('cart');
+
+            return redirect()->route('customer.dashboard')->with('success', 'Pesanan berhasil dibuat!');
+        }
+
+        // JIKA HANYA MEMBUKA HALAMAN CHECKOUT (Method GET)
+        return view('customer.checkout.index', compact('cart'));
     }
 
     public function pesanan()
